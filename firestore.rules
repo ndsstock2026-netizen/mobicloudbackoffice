@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each Firebase account can reach only its own shop. Everything else is denied.
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    // The app stores each record as one JSON string field named j.
+    function record() {
+      return request.resource.data.keys().hasOnly(['j'])
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 900000;
+    }
+    // items, customers, suppliers, bills, GRNs, transfers, purchase orders,
+    // staff, held bills, Z reports, supplier payments
+    function known(col) { return col in ['i','c','s','b','g','t','p','u','h','z','sp']; }
+
+    match /shops/{uid} {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid) && record();
+
+      match /{col}/{id} {
+        allow read: if owner(uid) && known(col);
+        allow create, update: if owner(uid) && known(col) && record();
+        allow delete: if owner(uid) && known(col);
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "mobix-pos",
+  "productName": "Mobix POS",
+  "version": "1.0.0",
+  "main": "app/main.js",
+  "author": "Mobix",
+  "description": "Mobix POS",
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "lk.mobix.pos",
+    "files": [
+      "app/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "MobixPOS.exe"
+    },
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.2.1",
+    "qrcode": "1.5.4"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  }
+}
