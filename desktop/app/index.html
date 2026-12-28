@@ -231,8 +231,10 @@ paint();push()}catch(x){SY.uid="";fail(x)}};
 let mk=false;
 const FB=window.firebase&&firebase.auth?(firebase.initializeApp({apiKey:"AIzaSyA6sx7tv21FgktoywefmILkiHpFvwkd4wQ",authDomain:"mobixcloud-2a6e7.firebaseapp.com",projectId:"mobixcloud-2a6e7",storageBucket:"mobixcloud-2a6e7.firebasestorage.app",messagingSenderId:"689277383672",appId:"1:689277383672:web:60c31e5d708bf8c0459c0d"}),firebase.auth()):null;
 const why=x=>({"auth/invalid-credential":"Wrong email or password","auth/wrong-password":"Wrong email or password","auth/user-not-found":"Wrong email or password","auth/invalid-email":"Enter a valid email","auth/email-already-in-use":"That email already has an account. Sign in instead.","auth/weak-password":"Use a stronger password","auth/operation-not-allowed":"Turn on Email/Password sign-in in the Firebase console","auth/network-request-failed":"No internet connection","auth/too-many-requests":"Too many tries. Try again later."}[x.code]||x.message);
+const switchShop=(from,to)=>{try{localStorage.setItem(K+"_old_"+from,JSON.stringify(D))}catch(x){return toast("Not enough space to keep a copy. Make a backup first.")}
+const prev=localStorage.getItem(K+"_old_"+to);localStorage.removeItem(K+"_sync");localStorage.removeItem(K);if(prev)localStorage.setItem(K,prev);location.reload()};
 const claim=f=>{const mail=(f.email||"").toLowerCase(),a=D.acc;
-if(a&&(a.uid?a.uid!=f.uid:a.email!=mail)){toast("This device holds the shop of "+a.email+". Sign in with that account.");sign(false);FB.signOut();return}
+if(a&&(a.uid?a.uid!=f.uid:a.email!=mail)){sign(false);ask("This device holds the shop of "+a.email+". Switch to "+mail+"? A copy of the old shop data is kept on this device.",[],{},()=>switchShop(a.email,mail),"Switch account");return}
 if(a){D.acc={email:mail,uid:f.uid};save()}sign(true);start(f.uid);if(!me)login()};
 function login(){document.body.classList.add("sl");const users=D.u.filter(u=>u.pin);if(!users.some(u=>u.id==pick))pick=users[0]?.id;
 const cur=FB&&FB.currentUser,setup=signed&&(!D.acc||!users.length);
